@@ -300,7 +300,7 @@ sudo ufw enable
 9. Start wexstream service:
 ```
 cd /opt/wexstream/api
-npm install
+npm ci
 sudo systemctl start wexstream.service
 ```
 
