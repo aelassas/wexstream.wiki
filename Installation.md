@@ -159,9 +159,9 @@ You'll need to update User and Group settings in /opt/wexstream/__services/wexst
 ```
 NODE_ENV = production
 WS_PORT = 4003
-WS_HTTPS = false
-WS_PRIVATE_KEY = /etc/ssl/www.wexstream.com.key
-WS_CERTIFICATE = /etc/ssl/www.wexstream.com.crt
+WS_HTTPS = true
+WS_PRIVATE_KEY = /etc/jitsi/meet/192.168.100.223.key
+WS_CERTIFICATE = /etc/jitsi/meet/192.168.100.223.crt
 WS_APP_HOST = 192.168.100.223
 WS_DB_HOST = 127.0.0.1
 WS_DB_PORT = 27017
@@ -203,11 +203,11 @@ WS_SMTP_FROM
 WS_ADMIN_EMAIL 
 ```
 
-If you want to enable SSL, You must configure the following options:
+You must configure the following options:
 ```
 WS_HTTPS = true
-WS_PRIVATE_KEY = /etc/ssl/www.wexstream.com.key
-WS_CERTIFICATE = /etc/ssl/www.wexstream.com.crt
+WS_PRIVATE_KEY = /etc/jitsi/meet/192.168.100.223.key
+WS_CERTIFICATE = /etc/jitsi/meet/192.168.100.223.crt
 ```
 
 If you want to use the database on a dedicated server with TLS, you must configure the following options:
