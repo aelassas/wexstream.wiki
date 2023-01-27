@@ -1,0 +1,292 @@
+Below are the installation instructions on Ubuntu Linux.
+
+## Prerequisites
+
+1. Install [git](https://github.com/git-guides/install-git), [Node.js](https://github.com/nodesource/distributions/blob/master/README.md#debinstall), [nginx](https://ubuntu.com/tutorials/install-and-configure-nginx#1-overview), [MongoDB](https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/) and [mongosh](https://www.mongodb.com/docs/mongodb-shell/install/).
+
+2. Configure MongoDB:
+
+```
+mongosh
+```
+
+Create admin user:
+
+```
+db = db.getSiblingDB('admin')
+db.createUser({ user: "admin" , pwd: "PASSWORD", roles: ["userAdminAnyDatabase", "dbAdminAnyDatabase", "readWriteAnyDatabase"]})
+```
+
+Replace PASSWORD with a strong password.
+
+Secure MongoDB:
+
+```
+sudo nano /etc/mongod.conf
+```
+
+Change configuration as follows:
+
+```
+net:
+  port: 27017
+  bindIp: 0.0.0.0
+
+security:
+  authorization: enabled
+```
+
+Restart MongoDB service:
+
+```
+sudo systemctl restart mongod.service
+sudo systemctl status mongod.service
+```
+
+## Install Jitsi
+
+1. Install Jitsi by following [Self-Hosting Guide - Debian/Ubuntu server](https://jitsi.github.io/handbook/docs/devops-guide/devops-guide-quickstart/)
+
+Use an IP address if you don't have an FQDN.
+
+2. Install jitsi-meet-tokens:
+```
+apt-get install jitsi-meet-tokens
+```
+Use the same JWT secret in Wexstream API.
+
+3. Fix external_api.min.map:
+```
+sudo nano /etc/nginx/sites-available/meet.domain.com.conf
+```
+
+Next, locate the following lines:
+```
+location = /external_api.js {
+    alias /usr/share/jitsi-meet/libs/external_api.min.js;
+}
+```
+
+Next, add the following lines under `location = /external_api.js { ... }`:
+```
+location = /external_api.min.js.map {
+        alias /usr/share/jitsi-meet/libs/external_api.min.js.map;
+}
+```
+
+4. Change Jitsi port to 444:
+
+Change the port :443 in /etc/nginx/sites-available/meet.domain.com.conf to :444 and comment :80 section.
+
+Change the port :443 in /etc/jitsi/videobridge/jvb.conf to :444.
+
+Set the port :444 in /etc/jitsi/meet/www.wexstream.com-config.js to bosh setting:
+```
+bosh: '//www.wexstream.com:444/http-bind',
+```
+
+5. Fix config.flags:
+```
+sudo nano /etc/jitsi/meet/meet.domain-config.js
+```
+
+And add the following line before `config.flags.sourceNameSignaling = true;`:
+```
+config.flags = config.flags || {};
+```
+
+6. Disable welcomePage:
+```
+sudo nano /etc/jitsi/meet/meet.domain-config.js
+```
+
+```
+welcomePage: {
+         // Whether to disable welcome page. In case it's disabled a random room
+         // will be joined when no room is specified.
+         disabled: true,
+         // If set,landing page will redirect to this URL.
+         // customUrl: ''
+},
+```
+
+7. Update video configuration:
+```
+sudo nano /etc/jitsi/meet/meet.domain-config.js
+```
+
+Set the following settings:
+```
+defaultLanguage: 'en'
+startAudioOnly: true,
+enableLayerSuspension: true,
+```
+
+8. Restart jitsi:
+```
+sudo /etc/init.d/jicofo restart && sudo /etc/init.d/jitsi-videobridge2 restart && sudo /etc/init.d/prosody restart && sudo /etc/init.d/nginx restart
+```
+
+## Instructions
+
+1. Clone Wexstream repo:
+```
+cd /opt
+sudo git clone https://github.com/aelassas/wexstream.git
+```
+
+2. Add permissions:
+```
+sudo chown -R $USER:$USER /opt/wexstream
+sudo chmod -R +x /opt/wexstream/__scripts
+```
+
+3. Create deployment shortcut:
+```
+sudo ln -s /opt/wexstream/__scripts/ws-deploy.sh /usr/local/bin/ws-deploy
+```
+
+4. Create Wexstream service:
+```
+sudo cp /opt/wexstream/__services/wexstream.service /etc/systemd/system
+sudo systemctl enable wexstream.service
+```
+
+You'll need to update User and Group settings in /opt/wexstream/__services/wexstream.service.
+
+5. Add /opt/wexstream/api/.env file:
+
+```
+NODE_ENV = production
+
+```
+
+You must configure the following options:
+```
+
+```
+
+If you want to run the mobile app, you'll need to set up BC_EXPO_ACCESS_TOKEN by following these [instructions](https://github.com/aelassas/wexstream/wiki/Build-Mobile-App#configuration).
+
+If you want to enable SSL, You must configure the following options:
+```
+
+```
+
+6. Add /opt/wexstream/backend/.env file:
+```
+
+```
+
+You must configure the following options:
+```
+
+```
+
+
+7. Add /opt/wexstream/frontend/.env file:
+```
+
+```
+
+You must configure the following options:
+```
+
+```
+
+8. If you want to use the mobile app, you must add mobile/.env:
+```
+
+```
+
+You must configure the following options:
+```
+
+```
+
+9. Configure nginx:
+```
+sudo nano /etc/nginx/sites-available/default
+```
+
+Change the configuration as follows for the frontend:
+```
+server {
+    root /var/www/wexstream/frontend;
+    #listen 443 http2 ssl default_server;
+    listen 80 default_server;
+    server_name _;
+    
+    #ssl_certificate_key /etc/ssl/wexstream.com.key;
+    #ssl_certificate /etc/ssl/wexstream.com.pem;
+
+    access_log /var/log/nginx/wexstream.frontend.access.log;
+    error_log /var/log/nginx/wexstream.frontend.error.log;
+
+    index index.html;
+
+    location / {
+      try_files $uri /index.html =404;
+    }
+
+    location /cdn {
+      alias /var/www/cdn;
+    }
+
+    location ~ .(static)/(js|css|media)/(.+)$ {
+      try_files $uri $uri/ /$1/$2/$3;
+    }
+}
+```
+
+If you want to enable SSL, uncomment these lines:
+```
+#listen 443 http2 ssl default_server;
+#ssl_certificate_key /etc/ssl/wexstream.com.key;
+#ssl_certificate /etc/ssl/wexstream.com.pem;
+```
+
+10. enable firewall and open Wexstream ports:
+```
+sudo ufw enable
+sudo ufw allow 4002/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow 3000/tcp
+```
+
+11. Start wexstream service:
+```
+sudo systemctl start wexstream.service
+```
+
+Make sure that wexstream service is running with the following command:
+
+```
+sudo systemctl status wexstream.service
+```
+
+Make sure that the database connection is established by checking the logs:
+
+```
+tail -f /var/log/wexstream.log
+```
+
+12. Deploy Wexstream:
+```
+ws-deploy all
+```
+
+Wexstream backend is accessible on port 3000 and the frontend is accessible on port 80 or 443 if SSL is enabled.
+
+13. If you don't want to use the demo database, create an admin user by navigating to hostname:3000/sign-up
+
+14. Open backend/src/App.js and comment this line to secure the backend:
+```
+<Route exact path='/sign-up' element={<Signup />} />
+```
+
+15. Deploy Wexstream again if you run the step 13:
+```
+ws-deploy all
+```
