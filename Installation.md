@@ -158,53 +158,92 @@ You'll need to update User and Group settings in /opt/wexstream/__services/wexst
 
 ```
 NODE_ENV = production
-
+WS_PORT = 4003
+WS_HTTPS = false
+WS_PRIVATE_KEY = /etc/ssl/www.wexstream.com.key
+WS_CERTIFICATE = /etc/ssl/www.wexstream.com.crt
+WS_APP_HOST = 192.168.100.223
+WS_DB_HOST = 127.0.0.1
+WS_DB_PORT = 27017
+WS_DB_SSL = false
+WS_DB_SSL_KEY = /etc/ssl/www.wexstream.com.key
+WS_DB_SSL_CERT = /etc/ssl/www.wexstream.com.crt
+WS_DB_SSL_CA = /etc/ssl/www.wexstream.com.ca.pem
+WS_DB_DEBUG = false
+WS_DB_APP_NAME = wexstream
+WS_DB_AUTH_SOURCE = admin
+WS_DB_USERNAME = admin
+WS_DB_PASSWORD = PASSWORD
+WS_DB_NAME = wexstream
+WS_JWT_SECRET = JWT_SECRET
+WS_JWT_SUB = 192.168.100.223
+WS_JWT_EXPIRE_AT = 86400
+WS_TOKEN_EXPIRE_AT = 86400
+WS_SMTP_HOST = host
+WS_SMTP_PORT = 587
+WS_SMTP_USER = USER
+WS_SMTP_PASS = PASSWORD
+WS_SMTP_FROM = no-reply@wexstream.com
+WS_ADMIN_EMAIL = admin@wexstream.com
+WS_DEFAULT_LANGUAGE = en
+WS_CDN = /var/www/cdn/wexstream
 ```
 
 You must configure the following options:
 ```
-
+WS_APP_HOST
+WS_DB_PASSWORD
+WS_JWT_SECRET 
+WS_JWT_SUB 
+WS_SMTP_HOST 
+WS_SMTP_PORT 
+WS_SMTP_USER 
+WS_SMTP_PASS 
+WS_SMTP_FROM
+WS_ADMIN_EMAIL 
 ```
-
-If you want to run the mobile app, you'll need to set up BC_EXPO_ACCESS_TOKEN by following these [instructions](https://github.com/aelassas/wexstream/wiki/Build-Mobile-App#configuration).
 
 If you want to enable SSL, You must configure the following options:
 ```
-
+WS_HTTPS = true
+WS_PRIVATE_KEY = /etc/ssl/www.wexstream.com.key
+WS_CERTIFICATE = /etc/ssl/www.wexstream.com.crt
 ```
 
-6. Add /opt/wexstream/backend/.env file:
+If you want to use the database on a dedicated server with TLS, you must configure the following options:
+```
+WS_DB_HOST = 127.0.0.1
+WS_DB_SSL = false
+WS_DB_SSL_KEY = /etc/ssl/www.wexstream.com.key
+WS_DB_SSL_CERT = /etc/ssl/www.wexstream.com.crt
+WS_DB_SSL_CA = /etc/ssl/www.wexstream.com.ca.pem
 ```
 
+6. Add /opt/wexstream/frontend/.env file:
+```
+REACT_APP_NODE_ENV = productions
+REACT_APP_WS_DEFAULT_LANGUAGE = en
+REACT_APP_WS_DATE_FORMAT = llll
+REACT_APP_WS_PAGE_SIZE = 30
+REACT_APP_WS_JITSI_HOST = 192.168.100.223:444
+REACT_APP_WS_JITSI_API = https://192.168.100.223:444/external_api.js
+REACT_APP_WS_API_HOST = http://192.168.100.223:4003
+REACT_APP_WS_CDN = http://192.168.100.223/cdn/wexstream
+REACT_APP_WS_GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID
+REACT_APP_WS_FACEBOOK_APP_ID = FACEBOOK_APP_ID
 ```
 
 You must configure the following options:
 ```
-
+REACT_APP_WS_JITSI_HOST 
+REACT_APP_WS_JITSI_API
+REACT_APP_WS_API_HOST 
+REACT_APP_WS_CDN 
+REACT_APP_WS_GOOGLE_CLIENT_ID 
+REACT_APP_WS_FACEBOOK_APP_ID 
 ```
 
-
-7. Add /opt/wexstream/frontend/.env file:
-```
-
-```
-
-You must configure the following options:
-```
-
-```
-
-8. If you want to use the mobile app, you must add mobile/.env:
-```
-
-```
-
-You must configure the following options:
-```
-
-```
-
-9. Configure nginx:
+7. Configure nginx:
 ```
 sudo nano /etc/nginx/sites-available/default
 ```
@@ -212,16 +251,15 @@ sudo nano /etc/nginx/sites-available/default
 Change the configuration as follows for the frontend:
 ```
 server {
-    root /var/www/wexstream/frontend;
-    #listen 443 http2 ssl default_server;
-    listen 80 default_server;
-    server_name _;
+    root /var/www/wexstream;
+    listen 443 http2 ssl default_server;
+    server_name 192.168.100.223;
     
-    #ssl_certificate_key /etc/ssl/wexstream.com.key;
-    #ssl_certificate /etc/ssl/wexstream.com.pem;
+    ssl_certificate_key /etc/jitsi/meet/192.168.100.223.key;
+    ssl_certificate  /etc/jitsi/meet/192.168.100.223.crt;
 
-    access_log /var/log/nginx/wexstream.frontend.access.log;
-    error_log /var/log/nginx/wexstream.frontend.error.log;
+    access_log /var/log/nginx/wexstream.access.log;
+    error_log /var/log/nginx/wexstream.error.log;
 
     index index.html;
 
@@ -239,24 +277,30 @@ server {
 }
 ```
 
-If you want to enable SSL, uncomment these lines:
+You must configure:
 ```
-#listen 443 http2 ssl default_server;
-#ssl_certificate_key /etc/ssl/wexstream.com.key;
-#ssl_certificate /etc/ssl/wexstream.com.pem;
+server_name 
+ssl_certificate_key 
+ssl_certificate  
 ```
 
-10. enable firewall and open Wexstream ports:
+8. enable firewall and open Wexstream ports:
 ```
-sudo ufw enable
-sudo ufw allow 4002/tcp
+sudo ufw allow 4003/tcp
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
-sudo ufw allow 3000/tcp
+sudo ufw allow 444/tcp
+sudo ufw allow 10000/udp
+sudo ufw allow 22/tcp
+sudo ufw allow 3478/udp
+sudo ufw allow 5349/tcp
+sudo ufw enable
 ```
 
-11. Start wexstream service:
+9. Start wexstream service:
 ```
+cd /opt/wexstream/api
+npm install
 sudo systemctl start wexstream.service
 ```
 
@@ -272,21 +316,9 @@ Make sure that the database connection is established by checking the logs:
 tail -f /var/log/wexstream.log
 ```
 
-12. Deploy Wexstream:
+10. Deploy Wexstream:
 ```
 ws-deploy all
 ```
 
-Wexstream backend is accessible on port 3000 and the frontend is accessible on port 80 or 443 if SSL is enabled.
-
-13. If you don't want to use the demo database, create an admin user by navigating to hostname:3000/sign-up
-
-14. Open backend/src/App.js and comment this line to secure the backend:
-```
-<Route exact path='/sign-up' element={<Signup />} />
-```
-
-15. Deploy Wexstream again if you run the step 13:
-```
-ws-deploy all
-```
+Wexstream frontend is accessible on port 443.
