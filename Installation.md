@@ -166,9 +166,9 @@ WS_APP_HOST = 192.168.100.223
 WS_DB_HOST = 127.0.0.1
 WS_DB_PORT = 27017
 WS_DB_SSL = false
-WS_DB_SSL_KEY = /etc/ssl/www.wexstream.com.key
-WS_DB_SSL_CERT = /etc/ssl/www.wexstream.com.crt
-WS_DB_SSL_CA = /etc/ssl/www.wexstream.com.ca.pem
+WS_DB_SSL_KEY = /etc/jitsi/meet/192.168.100.223.key
+WS_DB_SSL_CERT = /etc/jitsi/meet/192.168.100.223.crt
+WS_DB_SSL_CA = /etc/jitsi/meet/192.168.100.223.ca.pem
 WS_DB_DEBUG = false
 WS_DB_APP_NAME = wexstream
 WS_DB_AUTH_SOURCE = admin
@@ -214,9 +214,9 @@ If you want to use the database on a dedicated server with TLS, you must configu
 ```
 WS_DB_HOST = 127.0.0.1
 WS_DB_SSL = false
-WS_DB_SSL_KEY = /etc/ssl/www.wexstream.com.key
-WS_DB_SSL_CERT = /etc/ssl/www.wexstream.com.crt
-WS_DB_SSL_CA = /etc/ssl/www.wexstream.com.ca.pem
+WS_DB_SSL_KEY = /etc/jitsi/meet/192.168.100.223.key
+WS_DB_SSL_CERT = /etc/jitsi/meet/192.168.100.223.crt
+WS_DB_SSL_CA = /etc/jitsi/meet/192.168.100.223.ca.pem
 ```
 
 6. Add /opt/wexstream/frontend/.env file:
