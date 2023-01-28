@@ -122,7 +122,19 @@ startAudioOnly: true,
 enableLayerSuspension: true,
 ```
 
-8. Restart jitsi:
+8. Hide Jitsi watermark:
+
+Open interface_config.js:
+```
+sudo nano /usr/share/jitsi-meet/interface_config.js
+```
+
+Set the following setting:
+```
+SHOW_JITSI_WATERMARK: false,
+```
+
+9. Restart jitsi:
 ```
 sudo /etc/init.d/jicofo restart && sudo /etc/init.d/jitsi-videobridge2 restart && sudo /etc/init.d/prosody restart && sudo /etc/init.d/nginx restart
 ```
