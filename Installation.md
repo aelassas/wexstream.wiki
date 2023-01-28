@@ -203,6 +203,8 @@ WS_SMTP_FROM
 WS_ADMIN_EMAIL 
 ```
 
+WS_JWT_SECRET must be the same as the JWT secret used in Jitsi.
+
 You must configure the following options:
 ```
 WS_HTTPS = true
@@ -221,7 +223,7 @@ WS_DB_SSL_CA = /etc/jitsi/meet/192.168.100.223.ca.pem
 
 6. Add /opt/wexstream/frontend/.env file:
 ```
-REACT_APP_NODE_ENV = productions
+REACT_APP_NODE_ENV = production
 REACT_APP_WS_DEFAULT_LANGUAGE = en
 REACT_APP_WS_DATE_FORMAT = llll
 REACT_APP_WS_PAGE_SIZE = 30
@@ -232,6 +234,10 @@ REACT_APP_WS_CDN = https://192.168.100.223/cdn/wexstream
 REACT_APP_WS_GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID
 REACT_APP_WS_FACEBOOK_APP_ID = FACEBOOK_APP_ID
 ```
+
+`REACT_APP_WS_GOOGLE_CLIENT_ID` is used for Google authentication.
+
+`REACT_APP_WS_FACEBOOK_APP_ID` is used for Facebook authentication.
 
 You must configure the following options:
 ```
