@@ -59,7 +59,7 @@ WS_SMTP_FROM
 WS_ADMIN_EMAIL 
 ```
 
-WS_JWT_SECRET must be the same as the JWT secret used in Jitsi.
+`WS_JWT_SECRET` must be the same as the JWT secret used in Jitsi.
 
 3. Add frontend/.env file:
 ```
@@ -74,6 +74,10 @@ REACT_APP_WS_CDN = https://localhost/cdn/wexstream
 REACT_APP_WS_GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID
 REACT_APP_WS_FACEBOOK_APP_ID = FACEBOOK_APP_ID
 ```
+
+`REACT_APP_WS_GOOGLE_CLIENT_ID` is used for Google authentication.
+
+`REACT_APP_WS_FACEBOOK_APP_ID` is used for Facebook authentication.
 
 You must configure the following options:
 ```
