@@ -1,1 +1,1 @@
-Welcome to the wexstream wiki!
+Welcome to the Wexstream wiki!
