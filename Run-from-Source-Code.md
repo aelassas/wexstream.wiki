@@ -9,7 +9,7 @@ Below are the instructions to run Wexstream from source code.
 
 1. Clone Wexstream repo:
 ```
-sudo git clone https://github.com/aelassas/wexstream.git
+git clone https://github.com/aelassas/wexstream.git
 ```
 
 2. Add api/.env file:
