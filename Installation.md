@@ -215,7 +215,9 @@ WS_SMTP_FROM
 WS_ADMIN_EMAIL 
 ```
 
-WS_JWT_SECRET must be the same as the JWT secret used in Jitsi.
+`WS_JWT_SECRET` must be the same as the JWT secret used in Jitsi.
+
+`WS_JWT_SUB` must be the FQDN or IP of the server where Jitsi is installed.
 
 You must configure the following options:
 ```
